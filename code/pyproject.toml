@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rem-dialogue-memory"
+version = "0.1.0"
+description = "Rem R1-P Fast: local, traceable dialogue evidence retrieval"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE", "rem_r1p/data/LICENSE-BAAI.txt"]
+authors = [{ name = "Alex Wu" }]
+dependencies = ["tokenizers==0.23.3"]
+
+[project.urls]
+Homepage = "https://alexwine1007.github.io/rem-dialogue-memory/"
+Repository = "https://github.com/alexwine1007/rem-dialogue-memory"
+
+[tool.setuptools]
+py-modules = ["rem_chat", "rem_candidate"]
+
+[tool.setuptools.packages.find]
+include = ["rem_r1p*"]
+
+[tool.setuptools.package-data]
+rem_r1p = ["data/tokenizer.json", "data/LICENSE-BAAI.txt"]

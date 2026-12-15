@@ -1,0 +1,266 @@
+{
+  "per_type": {
+    "knowledge-update": 3,
+    "multi-session": 16,
+    "single-session-assistant": 7,
+    "single-session-preference": 5,
+    "single-session-user": 3,
+    "temporal-reasoning": 8
+  },
+  "rows": [
+    {
+      "code": "D001",
+      "id": "618f13b2",
+      "input_sha256": "c8a712784407d1baada00a79a931fae40ca2edc76f259eeecd92c183af025e6e",
+      "kind": "knowledge-update"
+    },
+    {
+      "code": "D002",
+      "id": "2318644b",
+      "input_sha256": "f15e27618cfd2db7c9c5edf06bbdb950ccd7b3762624816c1bb7da3e3c63bf57",
+      "kind": "multi-session"
+    },
+    {
+      "code": "D003",
+      "id": "8aef76bc",
+      "input_sha256": "804cc407f8217ccfbfb6f3a746f4705ce64ce4ae1c7be40f3a0a7e5494be08b0",
+      "kind": "single-session-assistant"
+    },
+    {
+      "code": "D004",
+      "id": "6b7dfb22",
+      "input_sha256": "448f0d3cdcfa36e01248327104c3571463be21d8397691099aaf0b532e7d8daf",
+      "kind": "single-session-preference"
+    },
+    {
+      "code": "D005",
+      "id": "ccb36322",
+      "input_sha256": "82d2e5f9838a7b36a89e0550c8c50e25cdbbde355a01addb8816c2ebaa8afb0a",
+      "kind": "single-session-user"
+    },
+    {
+      "code": "D006",
+      "id": "gpt4_f420262c",
+      "input_sha256": "034929fa22c855204954d26bd39cdcf5e33c13a8cdf0bde40af540eea347f07a",
+      "kind": "temporal-reasoning"
+    },
+    {
+      "code": "D007",
+      "id": "830ce83f",
+      "input_sha256": "acb64d04cf7f1663cb48cc8205a40973b05a83fac3da70fd59ed9d545fd2e874",
+      "kind": "knowledge-update"
+    },
+    {
+      "code": "D008",
+      "id": "a08a253f",
+      "input_sha256": "03a1752590f11e40be8da375815d986a20432f50b789034bb1c53e5f30910f46",
+      "kind": "multi-session"
+    },
+    {
+      "code": "D009",
+      "id": "51b23612",
+      "input_sha256": "e1b221f058c6e152ab221ece1d4f22343042c70e8714ac180b02db69f76fc96a",
+      "kind": "single-session-assistant"
+    },
+    {
+      "code": "D010",
+      "id": "195a1a1b",
+      "input_sha256": "564b1484d3c8fcff07d7658d416100da8cff108e58542b224ef857a6d634f2fd",
+      "kind": "single-session-preference"
+    },
+    {
+      "code": "D011",
+      "id": "a82c026e",
+      "input_sha256": "9ef07e520162972fc86679d0a0788c2326263840d3f05942939571669aca1470",
+      "kind": "single-session-user"
+    },
+    {
+      "code": "D012",
+      "id": "0db4c65d",
+      "input_sha256": "d1f37210c3c3ed5d81486731221f545ef06030f0870749a88ba5c6728a5938d4",
+      "kind": "temporal-reasoning"
+    },
+    {
+      "code": "D013",
+      "id": "a1eacc2a",
+      "input_sha256": "7be30181311ed3308eb562a641d84ddf22af387194126e74ac77c5fb7e6b4d16",
+      "kind": "knowledge-update"
+    },
+    {
+      "code": "D014",
+      "id": "7024f17c",
+      "input_sha256": "5cb2eeb58da16c0d7153202998a63f66528fa4bbff2d468fa97971cf21b23fe0",
+      "kind": "multi-session"
+    },
+    {
+      "code": "D015",
+      "id": "71a3fd6b",
+      "input_sha256": "70089d9faf62288de90d0197531e5038223494430284a78c1ec4c56306f3d3bf",
+      "kind": "single-session-assistant"
+    },
+    {
+      "code": "D016",
+      "id": "fca70973",
+      "input_sha256": "2497c8beb4690c320717a46dfaa6c92ceafd4b2ce56bc4b77566b663d2942612",
+      "kind": "single-session-preference"
+    },
+    {
+      "code": "D017",
+      "id": "e01b8e2f",
+      "input_sha256": "3e460f2cbf285275759ff0d8476d134dd25502138b821bc266c8baa48b8f559f",
+      "kind": "single-session-user"
+    },
+    {
+      "code": "D018",
+      "id": "71017277",
+      "input_sha256": "2e0ecd0c0415e298ed78da0b966aa6b0f39c6292e00090c46c5c42ab403ad019",
+      "kind": "temporal-reasoning"
+    },
+    {
+      "code": "D019",
+      "id": "gpt4_2ba83207",
+      "input_sha256": "b48c7990017127765e2aa989c3d85520a9c8caa273092911b4b55a3a32999386",
+      "kind": "multi-session"
+    },
+    {
+      "code": "D020",
+      "id": "778164c6",
+      "input_sha256": "a2e5aec4cd786394f8b8ae6bbc848d72a1f21862f5af15ec1a5a4cf6db9f0a33",
+      "kind": "single-session-assistant"
+    },
+    {
+      "code": "D021",
+      "id": "06878be2",
+      "input_sha256": "a28d1e4cde78fadc6bf929e256c45326992f3f5dabb0e416b28bc66c2c34ea6a",
+      "kind": "single-session-preference"
+    },
+    {
+      "code": "D022",
+      "id": "gpt4_a1b77f9c",
+      "input_sha256": "f9a9ed34bdfd6374913256c59536f4bd802e762796cdf4d82d6490e5f60979e4",
+      "kind": "temporal-reasoning"
+    },
+    {
+      "code": "D023",
+      "id": "6456829e",
+      "input_sha256": "30c96738c56ca601034d62b1a275effc8bc029f18391a26fff59a56ae8ddde6a",
+      "kind": "multi-session"
+    },
+    {
+      "code": "D024",
+      "id": "ceb54acb",
+      "input_sha256": "6d038a96b63d8ef96333d3fd83fe82efb3c54cb941aac29fd6f7ec1a32f9fd95",
+      "kind": "single-session-assistant"
+    },
+    {
+      "code": "D025",
+      "id": "1da05512",
+      "input_sha256": "c26ac3b475cf8babfaf24f4d7a7102a9ccb5a677c3adc74d346b606ea3f8c158",
+      "kind": "single-session-preference"
+    },
+    {
+      "code": "D026",
+      "id": "gpt4_1d4ab0c9",
+      "input_sha256": "ac2acf4716c645b37f09d3f60de5d4f1f90c7b90516cffeb48ae08dd2363e7a0",
+      "kind": "temporal-reasoning"
+    },
+    {
+      "code": "D027",
+      "id": "0ea62687",
+      "input_sha256": "eee443471f3c075c77a2301a3b8d554d6213137f888c1cae9143e8fc0d6b6f22",
+      "kind": "multi-session"
+    },
+    {
+      "code": "D028",
+      "id": "7a8d0b71",
+      "input_sha256": "7c9f097ee79c0ad0a5311fdc1fb875281decf401ed57447073578a9620d61601",
+      "kind": "single-session-assistant"
+    },
+    {
+      "code": "D029",
+      "id": "eac54adc",
+      "input_sha256": "5c94abc7fb64d348b366798d5a5dd3dc053e356edcad33f841700d39edffd0f9",
+      "kind": "temporal-reasoning"
+    },
+    {
+      "code": "D030",
+      "id": "e3038f8c",
+      "input_sha256": "fbdf747078b2d33c4fe436b304205e12790d5080396b8e6aabcfb526d940a0b5",
+      "kind": "multi-session"
+    },
+    {
+      "code": "D031",
+      "id": "3e321797",
+      "input_sha256": "072a526ebba093f00c3a340c62e36029123facad10abc564c17db319a0859b10",
+      "kind": "single-session-assistant"
+    },
+    {
+      "code": "D032",
+      "id": "gpt4_e414231e",
+      "input_sha256": "e21d1dbc7783e6ae2a06dde364adfc45e61a914c0cae6364a6ed663213cc18e0",
+      "kind": "temporal-reasoning"
+    },
+    {
+      "code": "D033",
+      "id": "gpt4_7fce9456",
+      "input_sha256": "f513135b46af5febaab4589fa48e4fc85abd8e062304fd47138e3701f44f813f",
+      "kind": "multi-session"
+    },
+    {
+      "code": "D034",
+      "id": "gpt4_fa19884d",
+      "input_sha256": "30bb08b1c25973ac2f41b1230fef3c3dd12b9cfcd347281333b2c45aba999577",
+      "kind": "temporal-reasoning"
+    },
+    {
+      "code": "D035",
+      "id": "2b8f3739",
+      "input_sha256": "b27ab6cf9a80d6d3b1eabe0705eac9c2b0d813dc13a7fecf8c662a5f99f78747",
+      "kind": "multi-session"
+    },
+    {
+      "code": "D036",
+      "id": "gpt4_d84a3211",
+      "input_sha256": "45993a0b44347bdb1af80185237935a22f4e07eaa5a2b80bb1dde131fcf3f913",
+      "kind": "multi-session"
+    },
+    {
+      "code": "D037",
+      "id": "gpt4_15e38248",
+      "input_sha256": "f64a6ece29a6650fde8b2fd3ff821d475a7625bfb77c39db544357353eaa73e9",
+      "kind": "multi-session"
+    },
+    {
+      "code": "D038",
+      "id": "9ee3ecd6",
+      "input_sha256": "dd528e2e201f6b9ecfa842d76dd27b827b0f657242538ea94976f4070ccc35e6",
+      "kind": "multi-session"
+    },
+    {
+      "code": "D039",
+      "id": "099778bb",
+      "input_sha256": "2864c38b032c8871e859bb746bd67e551cf482168e129ef650c5e46d30f3364b",
+      "kind": "multi-session"
+    },
+    {
+      "code": "D040",
+      "id": "3fdac837",
+      "input_sha256": "95de1da221f2b545d636380a70de0205c97a112bce4aced94d78e7c55e672d55",
+      "kind": "multi-session"
+    },
+    {
+      "code": "D041",
+      "id": "e25c3b8d",
+      "input_sha256": "d9584be648dc0661ab4ee2b8ef112df09f162e1515ae1978cdd5e3e37cdb3141",
+      "kind": "multi-session"
+    },
+    {
+      "code": "D042",
+      "id": "gpt4_59c863d7",
+      "input_sha256": "bb312ede000e0115e1b5f495dc80d6e8bf5c4dc945a2518f954d92812894cbf2",
+      "kind": "multi-session"
+    }
+  ],
+  "seed": "rem-audit-20261213-adjacency-1",
+  "source": "d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442"
+}
