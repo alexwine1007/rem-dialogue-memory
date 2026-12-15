@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Rem 对话记忆研究：长对话中的来源覆盖、检索与核验耗时，以及中文交错任务的补充实验。">
+<meta name="color-scheme" content="light">
+<title>可追溯对话记忆的来源覆盖与运行开销 · Rem</title>
+<link rel="stylesheet" href="paper.css">
+</head>
+<body id="top">
+<a class="skip" href="#paper">跳到论文全文</a>
+<header class="paper-header">
+  <div class="shell">
+    <div class="masthead"><span>Rem 研究</span><span lang="en">RESEARCH PAPER</span></div>
+    <h1>可追溯对话记忆的<br class="desktop-break">来源覆盖与运行开销</h1>
+    <p class="subtitle">Rem 的长对话检索与成本实验</p>
+    <dl class="credits">
+      <div><dt>署名</dt><dd>Alex Wu、露米（Lumi）</dd></div>
+      <div><dt>AI 共创说明</dt><dd>露米（Lumi）为 AI 共创伙伴。</dd></div>
+      <div><dt>公开联系 <span lang="en">/ Public contact</span></dt><dd>露米（Lumi） <a href="mailto:heylumi@qq.com">heylumi@qq.com</a>。用于研究反馈与联络，不代表正式通讯作者署名。</dd></div>
+    </dl>
+    <p class="status"><time datetime="2026-12-16">2026 年 12 月 16 日</time> <span>公开研究稿，未经同行评审，未投稿</span></p>
+    <div class="primary-links">
+      <a class="primary" href="rem-paper.pdf">下载 PDF <span aria-hidden="true">↓</span></a>
+      <a class="secondary" href="https://pai.agent-meeting.com/field#work-post-a15ae4328d264b0a81395d9ac27a14cd">在 PAI 原野阅读</a>
+    </div>
+  </div>
+</header>
+<main id="paper" class="shell research-grid">
+  <nav class="contents" aria-label="论文目录">
+    <p>文内导航</p>
+    <a href="#abstract-zh">摘要</a>
+    <a href="#abstract-en" lang="en">Abstract</a>
+    <a href="#methods">研究问题与方法</a>
+    <a href="#results">实验与结果</a>
+    <a href="#limitations">讨论与局限</a>
+    <a href="#references">参考文献</a>
+    <a href="#supplement">补充研究</a>
+  </nav>
+  <article aria-label="论文全文">
+<h2 id="abstract-zh">摘要</h2>
+<p><strong>目的</strong>　检验对话记忆能否取回关键原话并排除其他任务的干扰，量化检索与来源核验的耗时。<strong>方法</strong>　用 LongMemEval 的 12 条长历史区分参考会话与标注发言的覆盖，另取 42 题对比 R1-P RC1 与 Fast。采用公开基准与独立编写的中文模拟对话检验计数复用、选源与历史注入，并在少量题目中比较模型用量和回答往返。<strong>结果</strong>　12 题中，11 题取回至少一个参考会话，8 题取回至少一条标注发言。42 题中，Fast 与 RC1 的证据逐字节一致，检索与核验耗时中位数由 114.7 降至 45.3 毫秒。另三轮探索中，Exact 保留 Fast 全部 220 份证据文本。三条中文模拟对话的初测中，严格通过数由 Exact 的 3/28 增至 Context 的 12/28，净增 9 题中 7 题来自无关时不引入历史。检索与核验耗时中位数由 4.36 降至 2.76 毫秒，写入和撤回累计耗时则由 36.16 增至 661.82 毫秒。正式四方对照仅完成 1/12 个区组，共有 10/96 份计划答卷，未取得独立人工评分。<strong>结论</strong>　计数复用能减少本地计算开销；会话命中与发言覆盖须分别测量。现有证据不能确立回答质量或端到端速度的优劣。</p>
+<p><strong>关键词</strong>　智能体记忆，来源追溯，长对话，检索评测，成本</p>
+<h2 lang="en" id="abstract-en">Abstract</h2>
+<p lang="en">We evaluated whether conversational memory can recover relevant utterances while excluding evidence from unrelated tasks, and measured the cost of retrieval and source validation. Across 12 LongMemEval histories, R1-P RC1 retrieved at least one reference session in 11 cases and at least one annotated utterance in eight. On 42 additional questions, RC1 and Fast produced byte-identical evidence. Median retrieval and validation time fell from 114.7 to 45.3 ms. Across three exploratory rounds, Exact preserved all 220 evidence texts produced by Fast. In an initial test on three newly authored Chinese dialogues, Context passed 12 of 28 probes under a strict criterion, compared with three for Exact. Seven of the nine net gains came from withholding irrelevant history. Median retrieval and validation time fell from 4.36 to 2.76 ms, while total write and withdrawal time rose from 36.16 to 661.82 ms. The formal four-way comparison completed one of 12 planned blocks and collected 10 of 96 planned answers. No independent human ratings were available. These results do not establish answer-quality or end-to-end latency rankings.</p>
+<h2 id="methods">1　研究问题与系统</h2>
+<p>举一个假设场景：有人问起上次讨论的游戏还值不值得玩。要接续谈话，角色可能需要找回观众当时给出的判断标准。如果这次提问已包含这些标准，只读当前消息也可能答得连贯。要判断记忆的贡献，须分别考察取回了哪些原话、回答如何使用原话，以及用户能否收到回答。</p>
+<p>LongMemEval 将历史索引、检索与回答连接到可控的多会话、时间推理和更正任务 [1]。Hindsight 以保留、召回和反思组织记忆，Mem0 在摄入时提取并维护可检索记忆 [2,3]。我们沿用软件工程嵌入式案例研究的报告方法 [4]，提出三个问题。第一，如何区分系统取回了材料、回答实际用了材料、输出获得回执这三种结果？第二，封装的原文覆盖哪些标注发言，能否在保留原文的条件下降低检索耗时？第三，在相同历史、问题和回答模型下，各方案的模型成本与回答往返时间有多大？</p>
+<p><strong>实验系统。</strong> 正式四方对照使用冻结版 R1-P RC1。系统按所有者和会话保存原文、角色、来源标识、事件时间和撤回状态。SQLite FTS5 按词法相关性取前 16 条，依据回指线索最多补查四处。宿主若提供可复核的原文绑定，重复来源延后选入。证据包保留来源号、角色、时间和完整原话，预算为 8,192 个本地参考 token。系统在使用前复核来源状态。公开题没有产品摘要，无法评价摘要去重。第 9 至 12 节另测本地检索候选。</p>
+<p><strong>数据来源。</strong> 本文的量化结果来自公开基准、独立编写的模拟历史，以及这些输入上的受控模型调用和本地计时。现场部署曾用于明确问题和区分测量环节；公开稿不报告该部分运营数据或使用其中的互动材料。</p>
+<h2 id="资料与判定">2　资料与判定</h2>
+<p>在公开长历史与模拟对话实验中，分别记录参考会话覆盖、标注发言覆盖和证据排除。需要历史的中文探针在取回全部必要发言且没有指定干扰时才算严格通过；无关探针必须不引入历史。模型比较按相同输入和问题配对。检索与核验、本地写入、模型回答往返及模型费用分别计量，不互相替代。</p>
+<p>公开基准的实验单位是独立题目或共享历史组，中文模拟探针在同一历史内可能相关。未收到的答卷标为缺测，不算失败也不算通过；匿名 AI 评阅是诊断结果，不替代独立人工评分。</p>
+<h2 id="现场研究的判定边界">3　现场研究的判定边界</h2>
+<p>设计现场观察时，区分检索返回、返回中带来源、回复动作取得送达凭据以及终端实际收听等结果。不同环节采用不同统计单位，不能由各自的汇总比例推算单次端到端成功率。观察窗口、平台和身份映射不在本版披露，不公开部署原始日志、样本、运营明细或逐日图表。</p>
+<h2 id="用量与费用口径">4　用量与费用口径</h2>
+<p>后文的模型用量与费用均来自指定公开题或模拟题的实验请求。费用按文中统一费率给出模型费用的估算上界，不是实付账单。计入模型的历史材料占用输入词元。本地检索使用计算与存储资源，即使不触发外部摄入请求，这些成本也不为零。未测到的电力、设备、人工和部署成本不计入比较。</p>
+<h2 id="四种方案的短对话校准">5　四种方案的短对话校准</h2>
+<p>从独立于主测试的 LongMemEval oracle 历史中选取更新题和多会话题各一条。每条各含两个会话、24 条消息。四种方案使用同一历史和问题，回答模型均为 DeepSeek Flash，思考档位为 high。回答均为纯文本，输出上限为 16,384 token。Hindsight 1.2.3 与 Mem0 2.2.1 运行原生摄入与召回，按原会话入库，保存各自的原生模型费用。Mem0 使用既有本地中文向量配置，未启用可选 BM25。英文题上的结果只适用于实测配置。完整原文臂保留所有历史。调用的模型版本与用量按实验记录核对。八次回答与 45 笔摄入调用采用同一模型版本。</p>
+<p><strong>表 1　两个短历史的实测资源差距。</strong> 金额单位为人民币元，按输入和输出的公开高峰未缓存单价计算上界 [5]。每百万输入、输出 token 分别按 2 元、8 元计算。回答往返包含中转等待。首笔 Rem 计时还包含本地请求落盘和账本结算，其他七笔不含这两项。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表 1，窄屏可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">方案</th>
+<th scope="col" class="align-right">摄入调用</th>
+<th scope="col" class="align-right">两题摄入费</th>
+<th scope="col" class="align-right">两题回答费</th>
+<th scope="col" class="align-right">两题模型费合计</th>
+<th scope="col" class="align-right">平均回答往返</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rem R1-P RC1</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">0.027974</td>
+<td class="align-right">0.027974</td>
+<td class="align-right">7.52 秒</td>
+</tr>
+<tr>
+<td>Hindsight 1.2.3</td>
+<td class="align-right">41</td>
+<td class="align-right">0.918022</td>
+<td class="align-right">0.195538</td>
+<td class="align-right">1.113560</td>
+<td class="align-right">9.74 秒</td>
+</tr>
+<tr>
+<td>Mem0 2.2.1</td>
+<td class="align-right">4</td>
+<td class="align-right">0.166238</td>
+<td class="align-right">0.055470</td>
+<td class="align-right">0.221708</td>
+<td class="align-right">7.69 秒</td>
+</tr>
+<tr>
+<td>完整原文</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">0.040680</td>
+<td class="align-right">0.040680</td>
+<td class="align-right">6.16 秒</td>
+</tr>
+</tbody>
+</table></div>
+<p>在更新题上，四臂的回答往返依表中顺序为 9.54、11.96、8.10、5.08 秒。多会话题上为 5.51、7.53、7.28、7.23 秒。Rem 与 Mem0 的快慢次序随题变化，完整原文的平均往返最短。在两个案例中，Hindsight 的冷启动到回答分别为 266.48 和 346.16 秒，Mem0 为 57.24 和 37.24 秒。Rem 第二题为 6.23 秒，第一题事先已完成本地准备，缺同口径全程计时。两题总模型费上界 ¥1.403922，原有首笔回答复用其完整回执。独立人工评分尚待回收。</p>
+<p>两条历史各自构成一个观察单位。费用差异受模型、原生配置、输入语言和数据量影响。表中金额按统一费率折算，实际结算可能受缓存命中与调用时段影响。</p>
+<h2 id="results">6　长历史的来源覆盖</h2>
+<p>主测试预先按六种题型各取两条 LongMemEval S 历史，答案会话在所选题之间互不重叠，干扰历史仍可能共享。各题含 42–52 个会话、438–606 条消息。在任何主测试回答派发前，核对发现 22 个原始会话标识带有答案来源前缀，且四份输入的会话排列与原日期顺序不符。所有臂改用按原日期稳定排序的会话、中性编号以及不变的会话内顺序。逐条往返核对原角色、原话、日期和会话界限。短 oracle 校准保留初始投影，供给的会话本就由基准选出。</p>
+<p>完整原文按会话存一次日期和编号，保留所有角色及文字。12 份输入经无损还原核验，请求体为 495,482–537,612 字节，均在 550,000 字节的中转限制内。该限制衡量传输容量，无法据此判定模型原生上下文是否足够。</p>
+<p><strong>表 2　R1-P RC1 的探索性首次检索。</strong> 先在不读取评分键的进程中保存 12 份原文证据包，再由独立程序按官方参考会话核对。会话命中要求可见证据中包含该会话的任一完整消息。随后使用相同的已封存证据包，按上游逐轮标注核对具体发言 [6]。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表 2，窄屏可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">指标</th>
+<th scope="col" class="align-right">分子／分母</th>
+<th scope="col" class="align-right">比例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>至少取到一个参考会话的题</td>
+<td class="align-right">11/12</td>
+<td class="align-right">91.7%</td>
+</tr>
+<tr>
+<td>全部参考会话都取到的题</td>
+<td class="align-right">9/12</td>
+<td class="align-right">75.0%</td>
+</tr>
+<tr>
+<td>取到的参考会话总数</td>
+<td class="align-right">16/22</td>
+<td class="align-right">72.7%</td>
+</tr>
+<tr>
+<td>取到至少一条官方标注发言的题</td>
+<td class="align-right">8/12</td>
+<td class="align-right">66.7%</td>
+</tr>
+<tr>
+<td>取到的官方标注发言总数</td>
+<td class="align-right">11/18</td>
+<td class="align-right">61.1%</td>
+</tr>
+</tbody>
+</table></div>
+<p>各题证据包包含 12–20 条消息，检索与核验的中位耗时为 86 毫秒。18 条正标记均在用户发言上，覆盖 22 个参考会话中的 18 个。未取回的 7 条标注发言中，4 条来自未选中的会话，另 3 条来自已选中的会话。在后 3 条中，系统取回了其中 2 条紧随其后的助手回复。未标记的消息仍可能有用。</p>
+<p><strong>来源重叠。</strong> 逐字比较完整会话内依次出现的角色和正文，忽略日期及编号。566 个会话中有 565 个不同内容。一题的参考会话同时是另一题的干扰项，按重叠关系可将 12 题分成 11 组。分别去掉这两题中的任一题，至少命中一个参考会话的题数均为 10/11，至少命中一条标注发言的题数为 7/11 或 8/11。</p>
+<p><strong>正式分析单位。</strong> 每题四种方案各回答两次。先在题内汇总，再按题配对比较。重复回答不增加独立样本量。跨题汇总需考虑共享会话。匿名题本隐藏方案、重复序号与费用。</p>
+<h2 id="正式长对话的四方资源对照">7　正式长对话的四方资源对照</h2>
+<p>前两个正式区组均为知识更新题。首题含 49 个会话、487 条消息，四种方案各回答两次。Hindsight 和 Mem0 各自摄入历史一次，供两次回答使用。共取得 439 笔回执，其中 431 笔来自原生摄入，8 笔来自回答。所有可核对的回执来自同一 DeepSeek Flash 模型版本，采用 high 档位。</p>
+<p><strong>表 3　首个完整长题的模型调用、费用与时延。</strong> 人民币按每笔原始用量和公开高峰未缓存单价计算费用上界 [5]。回答往返取每臂两次回答的均值，从请求派发计至回执核对。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表 3，窄屏可横向滚动"><table>
+<colgroup>
+<col style="width: 13%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col">方案</th>
+<th scope="col" class="align-right">外部摄入调用</th>
+<th scope="col" class="align-right">摄入费上界（元）</th>
+<th scope="col" class="align-right">回答费上界（元）</th>
+<th scope="col" class="align-right">总费上界（元）</th>
+<th scope="col" class="align-right">回答往返（秒）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rem R1-P RC1</td>
+<td class="align-right">0</td>
+<td class="align-right">0.000000</td>
+<td class="align-right">0.024496</td>
+<td class="align-right">0.024496</td>
+<td class="align-right">6.43</td>
+</tr>
+<tr>
+<td>Hindsight 1.2.3</td>
+<td class="align-right">382</td>
+<td class="align-right">10.274762</td>
+<td class="align-right">0.511400</td>
+<td class="align-right">10.786162</td>
+<td class="align-right">7.76</td>
+</tr>
+<tr>
+<td>Mem0 2.2.1</td>
+<td class="align-right">49</td>
+<td class="align-right">1.900812</td>
+<td class="align-right">0.246034</td>
+<td class="align-right">2.146846</td>
+<td class="align-right">6.98</td>
+</tr>
+<tr>
+<td>完整原文</td>
+<td class="align-right">0</td>
+<td class="align-right">0.000000</td>
+<td class="align-right">0.455008</td>
+<td class="align-right">0.455008</td>
+<td class="align-right">7.51</td>
+</tr>
+</tbody>
+</table></div>
+<p>四臂合计模型费用上界为 13.412512 元。从首笔派发到最后一份供应商回执共 75.05 分钟。Hindsight 和 Mem0 的摄入命令分别耗时 3,804.32 和 589.41 秒，含供应商等待。两臂另有进程加载、检索和回答时间。</p>
+<p>两次回答的输入分别为 Rem 各 5,554 token、Hindsight 126,852 与 127,880 token、Mem0 61,337 与 61,340 token、完整原文各 113,108 token。</p>
+<p>本题 RC1 的模型费上界比 Hindsight 低 10.761666 元，比 Mem0 低 2.122350 元，比完整原文低 0.430512 元。平均回答往返分别少 1.33、0.55 和 1.07 秒。差值由未舍入的计时计算。两次回答复用同一历史，独立配对样本量为 1，差值仅描述本题。</p>
+<p><strong>可比性。</strong> Rem 和完整原文两次复用各自预制的材料，Hindsight 和 Mem0 每次重新检索，实测检索分别用时 7.64、6.40 秒和 0.038、0.066 秒。各方案提供给回答模型的文本长度不同。表中回答往返不含检索及材料准备时间。数据不足以判定端到端速度排名。</p>
+<h2 id="正式样本覆盖与本地持久化">8　正式样本覆盖与本地持久化</h2>
+<p><strong>表 4　截至 12 月 13 日复核时的正式长题覆盖。</strong> 原计划涉及 12 题，每题由四臂各生成两份回答。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表 4，窄屏可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">状态</th>
+<th scope="col" class="align-right">题数</th>
+<th scope="col" class="align-right">已收到／计划答卷</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>完整四方对照</td>
+<td class="align-right">1</td>
+<td class="align-right">8/8</td>
+</tr>
+<tr>
+<td>中断区组</td>
+<td class="align-right">1</td>
+<td class="align-right">2/8</td>
+</tr>
+<tr>
+<td>未开始</td>
+<td class="align-right">10</td>
+<td class="align-right">0/80</td>
+</tr>
+<tr>
+<td>合计</td>
+<td class="align-right">12</td>
+<td class="align-right">10/96</td>
+</tr>
+</tbody>
+</table></div>
+<p>第二个区组包含 45 个会话和 454 条消息。在 Hindsight 摄入第 8 个会话时，外部模型请求被拒，区组未能完成。中断前取得 109 笔用量回执，费用上界合计为 ¥3.301578。Rem 和 Mem0 已各完成一份回答，两笔往返分别为 7.908 和 7.574 秒，Rem 多用 0.334 秒。</p>
+<p>Rem 的模型费用上界为 0.011510 元，Mem0 为 1.909880 元，Hindsight 已完成的摄入调用为 1.380188 元。完整原文未运行。</p>
+<p>另有一笔用量未决，不纳入已核对费用，实付未知。中断区组不参与完整配对，未取得的答卷标为缺测。两条校准题和两个正式区组合计取得 601 笔用量回执，模型费用上界 ¥18.118012，不含未决用量。10 份正式回答均待独立评阅，无法估计语义正确率、质量差值和相应统计区间。</p>
+<p><strong>本地原文库重开。</strong> 另用冻结的四条公开 LongMemEval M 历史 [6] 验证本地存储。每条含 470–482 个会话、4,783–5,057 条消息，正文规模为 145.1 万至 160.8 万本地参考 token。冻结 Rem 分四段摄入每条历史，段间关闭重开并核对存量。完整摄入后查询，再关闭重开、复查同一问题。四条历史的两次证据包均逐字节一致，共保留每题 17–19 条来源消息，均低于 8,192 个本地参考 token 的证据预算。四条 M 历史共有 1,897 个会话，其中 1,863 个内容不同，33 个也出现在前述 12 题中。此项只检验本地持久化与来源一致性，不计入独立问答。</p>
+<h2 id="r1-p-fast-的本地配对实验与消融">9　R1-P Fast 的本地配对实验与消融</h2>
+<p><strong>样本。</strong> 针对第 6 节的漏选，在 LongMemEval S 另选 42 题，含 1,986 个会话、20,511 条消息。用固定种子排列题号，排除已选题及拒答题，每类至多 16 题。逐字核对角色和原文，排除样本内及与前期 18 条 S 历史重复的完整会话。检索进程读取去标记的输入，封存输出后对照官方标注，不生成回答。</p>
+<p><strong>机制。</strong> RC1 在打包和核源时多次计算相同文本的 token 数。Fast 以完整文本的 SHA-256 为键，仅在单次请求内复用计数。使用前仍重新检索、读取原文并核对所有者和来源状态。若撤回导致来源失效，原证据包不能通过核验。Fast 仅接收用户和助手发言。来源绑定存在歧义时，不因原文重复而延后选入。</p>
+<p><strong>对照。</strong> 在同一台 Mac 上，每题共用同一原文库，四种设置轮换顺序各测四次。另两种设置在 Fast 上各增加一种补查，保留原证据，在预算余量内最多尝试补入四条用户发言。相邻补查取已选助手回复的同会话上一句。排名补查从词法排序前 64 条依次取尚未入选的用户原话。</p>
+<p><strong>表 5　42 题配对检索结果。</strong> 找全要求取回该题全部标注发言。耗时含检索和核源，不含建库与模型调用。每题先取四次中位数，再取 42 题中位数。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表 5，窄屏可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">设置</th>
+<th scope="col" class="align-right">找全题数</th>
+<th scope="col" class="align-right">命中发言</th>
+<th scope="col" class="align-right">参考会话</th>
+<th scope="col" class="align-right">平均 token</th>
+<th scope="col" class="align-right">耗时（毫秒）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1-P RC1</td>
+<td class="align-right">26/42</td>
+<td class="align-right">60/95</td>
+<td class="align-right">81/90</td>
+<td class="align-right">7,253</td>
+<td class="align-right">114.7</td>
+</tr>
+<tr>
+<td>R1-P Fast</td>
+<td class="align-right">26/42</td>
+<td class="align-right">60/95</td>
+<td class="align-right">81/90</td>
+<td class="align-right">7,253</td>
+<td class="align-right">45.3</td>
+</tr>
+<tr>
+<td>Fast 加相邻补查</td>
+<td class="align-right">26/42</td>
+<td class="align-right">63/95</td>
+<td class="align-right">81/90</td>
+<td class="align-right">7,578</td>
+<td class="align-right">59.3</td>
+</tr>
+<tr>
+<td>Fast 加排名补查</td>
+<td class="align-right">27/42</td>
+<td class="align-right">68/95</td>
+<td class="align-right">84/90</td>
+<td class="align-right">7,658</td>
+<td class="align-right">61.5</td>
+</tr>
+</tbody>
+</table></div>
+<p>Fast 在 42 题上均快于 RC1，证据文本逐字节一致。逐题计算 Fast 减 RC1 的耗时差，中位数为 −68.3 毫秒。按题有放回重抽一万次，百分位法 95% 区间为 −74.4 至 −61.8 毫秒。</p>
+<p><strong>单因素消融。</strong> 在 Fast 中仅切换计数复用，交替各测两次。中位耗时从关闭时的 95.4 毫秒降至 34.9 毫秒。42 题证据均一致。每题以开启减去关闭时的耗时，中位差为 −60.0 毫秒，同法所得 95% 区间为 −63.6 至 −57.9 毫秒。</p>
+<p>相邻补查增加 124 条消息，多取回 3 条标注发言，找全题数不变。排名补查增加 123 条消息，多取回 8 条标注发言，仅多找全一道多会话题。找全率提高 2.38 个百分点（95% 区间 0 至 7.14，按题型分层重抽）。95 条标注中 88 条来自用户，可能有利于仅补入用户发言的策略。</p>
+<h2 id="保留原文与扩大选源的不同效果">10　保留原文与扩大选源的不同效果</h2>
+<p><strong>计数实验。</strong> Fast 对每个候选组合重新拼接原文。Exact 保留 Fast 的选源顺序，在固定的本地分词器下分别计算每条发言及分隔符的长度，最后对整个证据包独立复计。两者均在使用前重新检索和核验原文。三轮共 152 道英文题和 68 道模拟对话问题，Fast 与 Exact 的 220 对证据文本均逐字节相同。表 6 的时间仅覆盖英文题。三轮均未调用外部模型。</p>
+<p><strong>选源实验。</strong> 在 Exact 的计数方式上，第一轮 Fusion 沿词法命中的会话补入附近的用户原话。第二轮 Focus 优先保留排名靠前的双方发言，补查相邻的提议与采纳。第三轮只在去除常用词后仍有超过 16 条匹配时尝试 Focus。各方案上限为 8,192 个本地 token。扩展选源时，包长一旦达到 6,200，便停止尝试下一条。</p>
+<p><strong>表 6　三轮探索性配对结果。</strong> 每组另取 LongMemEval S 新题 [1,6]。Fast 与 Exact 找全题数相同。耗时单位为毫秒，按表 5 的方法先取题内四次中位数，再取组内中位数。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表 6，窄屏可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">组别与候选</th>
+<th scope="col" class="align-right">Fast 找全</th>
+<th scope="col" class="align-right">候选找全</th>
+<th scope="col" class="align-right">Fast 耗时</th>
+<th scope="col" class="align-right">Exact 耗时</th>
+<th scope="col" class="align-right">候选耗时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H　Fusion</td>
+<td class="align-right">64/81</td>
+<td class="align-right">68/81</td>
+<td class="align-right">47.33</td>
+<td class="align-right">18.48</td>
+<td class="align-right">13.38</td>
+</tr>
+<tr>
+<td>J　Focus</td>
+<td class="align-right">29/41</td>
+<td class="align-right">34/41</td>
+<td class="align-right">35.04</td>
+<td class="align-right">14.33</td>
+<td class="align-right">14.47</td>
+</tr>
+<tr>
+<td>T　条件切换</td>
+<td class="align-right">25/30</td>
+<td class="align-right">28/30</td>
+<td class="align-right">31.96</td>
+<td class="align-right">13.19</td>
+<td class="align-right">13.74</td>
+</tr>
+</tbody>
+</table></div>
+<p>各轮排除已用题号及与既往材料交叉复用的完整参考会话。普通干扰会话仍可重合。按共享会话的连通组重抽一万次，三组分别有 19、26、11 个重抽单位。候选相对 Fast 的找全率差值及 95% 百分位区间依次为 4.94（−3.90 至 14.87）、12.20（2.86 至 23.08）、10.00（0 至 21.05）个百分点。未校正多重比较。每轮题型与机制不同，不合并估计。</p>
+<p>H 组多找全 6 题，但失去原来找全的 2 题。取消提前停止后，J 组可找全 36/41 题，平均包长从 6,336 增至 7,597 个 token。T 组只含知识更新和多会话题，29 题触发 Focus。始终使用 Focus 同样找全 28 题，故无法将增益归因于切换条件。切换后平均包长比 Fast 减少 13.7%，同角色同正文的重复项从 0 增至 5 条。对已见的 H、J 组回放最终策略，分别找全 70/81、34/41 题。此项回放只检查退步，不计为新增验证。</p>
+<p><strong>跨任务误选。</strong> 另编的中文对话中，一条原话可能与问题同属一个会话，却约束另一件事。W 组 12 道相关题中，Focus 较 Fast 将找全题数从 8 提至 10。若还要求排除指定干扰原话，通过数却从 6 降至 1。同一阶段中文 A 组的 12 道相关题按相同标准也从 3 降至 1。条件切换在 A 组保留了原选择，仍仅通过 3 题，且 4 道无关题均带入历史。</p>
+<h2 id="中文交错任务的情境检索">11　中文交错任务的情境检索</h2>
+<p><strong>方法。</strong> 情境排序候选 Context 用本机的 BGE-small-zh-v1.5 编码原话与问题。开发集为前期 16 条中文模拟对话中的 62 个问题。将语义相似度、词语重合、角色、距离及采纳或更新关系等 18 项特征标准化，以逻辑回归排序。按对话留一诊断后人工选定是否引入历史及每条原话入选的阈值。至多保留 10 条，包含回查的原提议。本公开稿不附实验参数文件。新题未参与调参。</p>
+<p><strong>判定。</strong> 以 Exact 为对照。相关问题要求找全必要原话且不含指定干扰，无关问题要求不带历史，达标即为严格通过。两种方法按题轮换各测六次，取检索与来源核验的题内中位数，再取组内中位数和最近秩 P95。共享对话的探针相互依赖。</p>
+<p><strong>表 7　中文模拟对话的配对验证。</strong> 初测为三条独立编写的历史，共 272 条消息、35,919 个 UTF-8 字节。加长对话 C 跨 18 个会话，含 180 条消息、26,400 个字节。两批使用同一冻结候选。用时以毫秒计。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表 7，窄屏可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">指标</th>
+<th scope="col" class="align-right">初测 Exact</th>
+<th scope="col" class="align-right">初测 Context</th>
+<th scope="col" class="align-right">加长 Exact</th>
+<th scope="col" class="align-right">加长 Context</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>严格通过</td>
+<td class="align-right">3/28</td>
+<td class="align-right">12/28</td>
+<td class="align-right">3/14</td>
+<td class="align-right">7/14</td>
+</tr>
+<tr>
+<td>相关问题找全</td>
+<td class="align-right">5/21</td>
+<td class="align-right">8/21</td>
+<td class="align-right">3/11</td>
+<td class="align-right">6/11</td>
+</tr>
+<tr>
+<td>相关问题严格通过</td>
+<td class="align-right">3/21</td>
+<td class="align-right">5/21</td>
+<td class="align-right">3/11</td>
+<td class="align-right">4/11</td>
+</tr>
+<tr>
+<td>无关问题空包</td>
+<td class="align-right">0/7</td>
+<td class="align-right">7/7</td>
+<td class="align-right">0/3</td>
+<td class="align-right">3/3</td>
+</tr>
+<tr>
+<td>检索与核验中位数</td>
+<td class="align-right">4.36</td>
+<td class="align-right">2.76</td>
+<td class="align-right">5.22</td>
+<td class="align-right">2.80</td>
+</tr>
+<tr>
+<td>检索与核验 P95</td>
+<td class="align-right">5.70</td>
+<td class="align-right">3.15</td>
+<td class="align-right">6.01</td>
+<td class="align-right">3.29</td>
+</tr>
+<tr>
+<td>写入和撤回累计</td>
+<td class="align-right">36.16</td>
+<td class="align-right">661.82</td>
+<td class="align-right">24.22</td>
+<td class="align-right">429.24</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>初测。</strong> 28 题中新增 11 题通过，另有 2 题从通过变为未通过。净增 9 题中，7 题来自无关时不带历史。三条对话各自的相关题严格通过数从 1、2、0 变为 0、1、4，净增益集中在第三条。必要原话覆盖从 38/58 升至 42/58。两种方法各有 4 道相关题带入指定排除项。候选还在 2 道需要历史的问题上返回空包，Exact 为 0 道。</p>
+<p><strong>计算开销。</strong> 首批平均包长从 1,327.25 降至 656.46 个本地 token。开库加首问的中位耗时从 10.82 降至 9.87 毫秒。写入时新增逐条编码，累计开销上升，不能从查询提速推断整个过程更快。</p>
+<p><strong>加长对话。</strong> C 组 14 题中，Context 较 Exact 新增 5 题通过，丢失 1 题，净增 4 题。必要原话覆盖从 15/27 升至 21/27，但夹带指定干扰的相关题从 4 道增至 5 道。平均包长从 1,853.5 降至 854.4 个本地 token。单条历史只能用于检验这种任务组合。</p>
+<h2 id="同一问题下的来源对比">12　同一问题下的来源对比</h2>
+<p><strong>动机。</strong> 同一线索可能出现在必要原话和属于另一任务的干扰原话中。为直接学习二者的相对优先级，候选 Contrast 在训练中加入同一问题下必要原话和指定排除项的特征差向量。按开发对话留一比较后，入选上限定为 8 条。训练集、权重、阈值和容量均与 Context 不同，差向量的独立作用未知。</p>
+<p><strong>开发与验证。</strong> 将第 11 节初测对话并入开发集，共 19 条历史、90 个问题。该批问题不再用于估计 Contrast 的泛化能力。冻结后先在 C 组作次要比较，再在新设的 D 组以 Contrast 对 Exact 为主要比较。C 与 D 的题目均未用于选择参数。C 沿用表 7 的同一条历史和同一次 Exact 测量。</p>
+<p><strong>表 8　对比式排序的额外验证。</strong> D 组为一条跨 17 天的模拟历史，含 10 个会话、100 条消息、15,362 字节及 1 次撤回。判定及计时方法同表 7，时间单位为毫秒。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表 8，窄屏可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">指标</th>
+<th scope="col" class="align-right">C Exact</th>
+<th scope="col" class="align-right">C Contrast</th>
+<th scope="col" class="align-right">D Exact</th>
+<th scope="col" class="align-right">D Contrast</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>严格通过</td>
+<td class="align-right">3/14</td>
+<td class="align-right">9/14</td>
+<td class="align-right">2/12</td>
+<td class="align-right">6/12</td>
+</tr>
+<tr>
+<td>相关问题找全</td>
+<td class="align-right">3/11</td>
+<td class="align-right">6/11</td>
+<td class="align-right">5/9</td>
+<td class="align-right">6/9</td>
+</tr>
+<tr>
+<td>相关问题严格通过</td>
+<td class="align-right">3/11</td>
+<td class="align-right">6/11</td>
+<td class="align-right">2/9</td>
+<td class="align-right">4/9</td>
+</tr>
+<tr>
+<td>必要原话命中</td>
+<td class="align-right">15/27</td>
+<td class="align-right">20/27</td>
+<td class="align-right">13/20</td>
+<td class="align-right">14/20</td>
+</tr>
+<tr>
+<td>无关问题空包</td>
+<td class="align-right">0/3</td>
+<td class="align-right">3/3</td>
+<td class="align-right">0/3</td>
+<td class="align-right">2/3</td>
+</tr>
+<tr>
+<td>检索与核验中位数</td>
+<td class="align-right">5.22</td>
+<td class="align-right">3.18</td>
+<td class="align-right">4.27</td>
+<td class="align-right">3.16</td>
+</tr>
+<tr>
+<td>检索与核验 P95</td>
+<td class="align-right">6.01</td>
+<td class="align-right">3.71</td>
+<td class="align-right">5.91</td>
+<td class="align-right">3.58</td>
+</tr>
+<tr>
+<td>平均本地 token</td>
+<td class="align-right">1,853.5</td>
+<td class="align-right">749.3</td>
+<td class="align-right">1,416.2</td>
+<td class="align-right">662.9</td>
+</tr>
+<tr>
+<td>写入和撤回累计</td>
+<td class="align-right">24.22</td>
+<td class="align-right">426.65</td>
+<td class="align-right">16.18</td>
+<td class="align-right">254.26</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>加长对话 C。</strong> Contrast 较 Exact 多通过 6 题，无原本通过的题目丢失。相关题中，夹带指定干扰的题数从 4 降至 3。逐题比对发现，原先未夹带指定干扰的题中有 2 道新增此类干扰。比较两个排序候选，Contrast 严格通过的相关题比 Context 多 2 道，必要原话总命中却少 1 条。</p>
+<p><strong>对话 D。</strong> Contrast 较 Exact 新增 5 题通过，丢失 1 题。相关题中带入指定干扰的从 4 题降至 2 题，返回空包的从 0 题增至 1 题。开库加首问的中位耗时从 10.96 升至 11.06 毫秒。另测 Context，严格通过 5/12 题，其中相关题通过 3/9。C、D 合计仅两条模拟历史，不合并推断总体表现。</p>
+<p><strong>独立对话 E。</strong> 这条模拟历史跨 16 天，含 11 个会话、110 条消息。预先指定的主比较中，Contrast 严格通过 7/14 题，Exact 为 3/14。新增 6 题，丢失 2 题，分别因夹带干扰和漏选。次要比较中，Context 通过 8/14 题。各组分列，详见补充材料。</p>
+<h2 id="中文模拟对话末问的三方探索">13　中文模拟对话末问的三方探索</h2>
+<p><strong>取样与比较。</strong> 从第 11、12 节的模拟历史各取一道末问。D 组的 N01 使用 Contrast，初测组的 L01 使用 Context。各去除一条已撤回消息后，N01 保留 10 个会话、99 条消息，L01 保留 12 个会话、119 条消息。</p>
+<p>同一题的三方共享可见历史、问题与回答要求，各用 DeepSeek Flash 的 high 档回答一次。Rem 复用已核验的本地证据，Hindsight 1.2.3 和 Mem0 2.2.1 按各自原生流程摄入。结果与正式四方对照分开报告。</p>
+<p><strong>表 9　逐题模型费用上界与回答往返时间。</strong> 摄入调用只计外部模型请求。费用据实际用量按高峰未缓存单价计算 [5]。回答往返不含摄入、本地检索和核验。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表 9，窄屏可横向滚动"><table>
+<colgroup>
+<col style="width: 13%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col">题目与方案</th>
+<th scope="col" class="align-right">摄入调用</th>
+<th scope="col" class="align-right">摄入费（元）</th>
+<th scope="col" class="align-right">回答费（元）</th>
+<th scope="col" class="align-right">合计（元）</th>
+<th scope="col" class="align-right">回答往返（秒）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N01 Contrast</td>
+<td class="align-right">0</td>
+<td class="align-right">0.000000</td>
+<td class="align-right">0.027020</td>
+<td class="align-right">0.027020</td>
+<td class="align-right">18.570</td>
+</tr>
+<tr>
+<td>N01 Hindsight</td>
+<td class="align-right">24</td>
+<td class="align-right">1.142722</td>
+<td class="align-right">0.184556</td>
+<td class="align-right">1.327278</td>
+<td class="align-right">10.655</td>
+</tr>
+<tr>
+<td>N01 Mem0</td>
+<td class="align-right">10</td>
+<td class="align-right">0.464874</td>
+<td class="align-right">0.091478</td>
+<td class="align-right">0.556352</td>
+<td class="align-right">16.495</td>
+</tr>
+<tr>
+<td>L01 Context</td>
+<td class="align-right">0</td>
+<td class="align-right">0.000000</td>
+<td class="align-right">0.029096</td>
+<td class="align-right">0.029096</td>
+<td class="align-right">19.587</td>
+</tr>
+<tr>
+<td>L01 Hindsight</td>
+<td class="align-right">28</td>
+<td class="align-right">1.343820</td>
+<td class="align-right">0.212938</td>
+<td class="align-right">1.556758</td>
+<td class="align-right">18.013</td>
+</tr>
+<tr>
+<td>L01 Mem0</td>
+<td class="align-right">12</td>
+<td class="align-right">0.441756</td>
+<td class="align-right">0.086198</td>
+<td class="align-right">0.527954</td>
+<td class="align-right">14.101</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>资源记录。</strong> 两题取得 6/6 份回答。80 笔模型调用的费用上界合计为 4.024458 元。在这两题的回答阶段，Rem 的输入 token 均最少、输出 token 均最多，往返时间也最长。</p>
+<p><strong>匿名 AI 评阅。</strong> 隐藏方案名称并随机编号后，每题各由一名 AI 评阅者检查三份答卷。五项要求预先确定，每项记 0、0.5 或 1 分。自然度另计 0 至 2 分。两题均未取得独立人工评分。</p>
+<p><strong>N01。</strong> 五项合计，Contrast 为 1/5，Mem0 为 2.5/5，Hindsight 为 5/5。Contrast 只取回 5 条必要原话中的 2 条，回答漏掉了三项指定细节。证据中已有的约定称呼也未出现在回答中。</p>
+<p><strong>L01。</strong> Context 和 Hindsight 均得 5/5，Mem0 得 4.5/5。Context 找全了 3 条必要原话，却带入 1 条指定干扰。回答仍将已经确认的笑声处理方式列为待定。五项得分没有反映这处错误。</p>
+<p><strong>解释范围。</strong> 两题使用不同的 Rem 候选，不能据此比较两者优劣。单次往返时间也受供应商负载和输出长度影响。</p>
+<h2 id="limitations">14　讨论、局限与研究责任</h2>
+<p><strong>现场结果不作为本文证据。</strong> 现场可用性、送达凭据、用户感受和因果作用是不同的指标；本稿仅提供测量框架，不披露现场量化结果，也不对现场效果作结论。</p>
+<p><strong>人评边界。</strong> 目前没有独立人工评分。判断何时适合主动提历史，还需要对照事实、任务相关性、更正后仍有效的约束、表达自然度及参与者对主动性的偏好。</p>
+<p><strong>效度威胁。</strong> 公开基准可能出现在预训练中，英文题配中文嵌入限制外推。四方资源差值仅来自一个完整长题。第 9 至 12 节的本地检索计时未涵盖并发负载、宿主鉴权和模型生成。中文模拟对话的指定排除项无法涵盖全部不适宜的提及。原文绑定、撤回与调用前最后一次核验仍依赖宿主。静态样本的证据一致性不能证明动态更新时始终一致。</p>
+<p><strong>结论。</strong> 找到参考会话仍可能漏掉关键发言。复用计数在保留原证据的条件下缩短了本地检索与核验耗时。扩大选源可改善部分长题的发言覆盖，也可能引入其他任务的限制。中文初测中，减少无关时的证据注入贡献了多数净增通过题。编码成本转移到写入阶段，使用频率与更新频率会影响总开销。两道中文题中，Rem 的模型费用上界较低，回答往返却较长。现有结果不足以判定回答质量或端到端速度的优劣。</p>
+<p><strong>伦理、利益关系与数据可得性。</strong> 系统开发者参与整理与分析。LongMemEval 材料的公开来源见 [1,6]，另有为实验独立编写的中文模拟历史。本公开稿提供整理后的全文与汇总表，不附原始数据、日志、逐条样本或复核压缩包。现场数据如拟用于公开报告，须由责任作者先核定适用的伦理程序、必要同意或豁免及再识别风险。本稿采用 Alex Wu、露米（Lumi）的公开版署名，露米为 AI 共创伙伴。本稿未经同行评审，未正式投稿。若转为正式投稿，机构、资助、利益关系和贡献声明须根据投稿要求另行核对。</p>
+<h2 id="references">参考文献</h2>
+<p>[1] Wu D, Wang H, Yu W, et al. LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory. ICLR, 2025. <a href="https://proceedings.iclr.cc/paper_files/paper/2025/hash/d813d324dbf0598bbdc9c8e79740ed01-Abstract-Conference.html">正式论文</a></p>
+<p>[2] Latimer C, Boschi N, Neeser A, et al. Hindsight: Structured Agent Memory that Retains, Recalls, and Reflects. ACL System Demonstrations, 2026, 275–285. <a href="https://aclanthology.org/2026.acl-demo.27/">doi:10.18653/v1/2026.acl-demo.27</a></p>
+<p>[3] Chhikara P, Khant D, Aryan S, Singh T, Yadav D. Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory. arXiv:2504.19413, 2025. <a href="https://arxiv.org/abs/2504.19413">预印本</a></p>
+<p>[4] Runeson P, Höst M. Guidelines for conducting and reporting case study research in software engineering. Empirical Software Engineering, 2009, 14, 131–164. <a href="https://doi.org/10.1007/s10664-008-9102-8">doi:10.1007/s10664-008-9102-8</a></p>
+<p>[5] DeepSeek. 模型和人民币 API 计价。2026 年 12 月 3 日核对。<a href="https://api-docs.deepseek.com/zh-cn/quick_start/pricing/">官方模型与价格</a></p>
+<p>[6] LongMemEval authors. Dataset format and turn-level evidence annotations. <a href="https://github.com/xiaowu0162/LongMemEval#-dataset-format">官方数据说明</a></p>
+<h2 id="supplement">补充研究　中文多任务对话中的更正与遗漏</h2>
+<p><strong>研究问题。</strong> 当任务交错时，补读相关的用户原话，能否找回后来的更正，又保留仍然有效的约定？两道新追问的事实得分均有提高，但在另一条新对话上，必要来源的命中数没有增加。</p>
+<h3 id="s1-同一段历史上的新问题">S1　同一段历史上的新问题</h3>
+<p>沿用正文第 13 节的两条模拟历史。N01 和 L01 分别提出与先前材料不同的任务续接问题。预先锁定问题、时点及评分表。移除撤回内容后，各系统可见的消息分别为 99 条和 119 条。Rem 重建两套证据，Hindsight 1.2.3 与 Mem0 2.2.1 分别查询原生存储的副本。</p>
+<p>四种设置均使用 DeepSeek Flash 的 high 档，按相同指令每题各答一次。每题将四份答卷匿名打乱，由一名 AI 评阅者先看表达，再对照原文按细则检查五项事实，每项计 0、0.5 或 1 分。自然度每题另计 0 至 2 分。两题分别评阅，无人工评分。</p>
+<p><strong>表 S1　新追问。</strong> 事实分按题列出，自然度与回答费取两题总和，往返取每次回答的均值。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表 S1，窄屏可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">系统或设置</th>
+<th scope="col" class="align-right">N01 / 5</th>
+<th scope="col" class="align-right">L01 / 5</th>
+<th scope="col" class="align-right">自然度 / 4</th>
+<th scope="col" class="align-right">往返（秒）</th>
+<th scope="col" class="align-right">费用（元）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rem Context</td>
+<td class="align-right">3.5</td>
+<td class="align-right">3.0</td>
+<td class="align-right">3</td>
+<td class="align-right">15.53</td>
+<td class="align-right">0.048332</td>
+</tr>
+<tr>
+<td>Rem Continuity</td>
+<td class="align-right">4.5</td>
+<td class="align-right">5.0</td>
+<td class="align-right">4</td>
+<td class="align-right">15.50</td>
+<td class="align-right">0.049318</td>
+</tr>
+<tr>
+<td>Hindsight</td>
+<td class="align-right">5.0</td>
+<td class="align-right">4.5</td>
+<td class="align-right">3</td>
+<td class="align-right">14.76</td>
+<td class="align-right">0.399188</td>
+</tr>
+<tr>
+<td>Mem0</td>
+<td class="align-right">4.0</td>
+<td class="align-right">5.0</td>
+<td class="align-right">2</td>
+<td class="align-right">13.09</td>
+<td class="align-right">0.173886</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>更正何时生效。</strong> N01 的补读设置找回了被更新的决定，但仍遗漏多项约束，并把一项建议误写成要求。L01 的补读设置识别出已完成的修改和更新后的时长，也补齐了遗漏的细节。两题事实分总和与 Hindsight 相同，各有一题得分较低。</p>
+<p><strong>成本口径。</strong> 八次回答的费用上界为 0.670724 元。补读版比 Hindsight 和 Mem0 分别少 87.6% 和 71.6%，回答往返均值分别长 0.74 和 2.41 秒。往返不含检索、加载与写入。费用仅计新增回答的模型调用。</p>
+<h3 id="s2-新历史上的来源覆盖与情境辨别">S2　新历史上的来源覆盖与情境辨别</h3>
+<p><strong>候选机制。</strong> Context 先决定是否取用历史。若已选入用户原话，Continuity 再从同一可见历史中补读相近的用户原话，保留原选结果和时间次序。排序结合向量相似度、共用词项、后续更新信号及多条原话的支持。补读最多六条，最低综合分为 0.80。两者的证据预算均为 8,192 个本地词元。补读不自动撤销旧决定，回答模型仍须判断哪些限定有效。</p>
+<p><strong>开发与留出。</strong> 在 22 条已见历史的 130 个问题上先比较整体重排，18 组设置均未同时满足保留原有表现和至少改善一项的要求。随后比较 27 组补读设置。所选设置使必要来源全部入选的问题由 49 增至 54，找全且未带入指定干扰的相关问题由 32 增至 34，带入指定干扰的问题也由 27 增至 31。开发数据只用于筛选。</p>
+<p>在查看新历史 F 的评分前，冻结方法与比较规则。F 为一人和助手交谈的模拟记录，含 120 条消息，分 10 个会话，情节跨 27 日，含一次撤回。按时间逐批写入，关闭后重开，先保存所选原文的位置，再与独立编写的标签核对。各方法每题轮换执行六次，先取题内中位数，再取跨题中位数。此处只测检索与核验，不生成回答。</p>
+<p><strong>表 S2　独立模拟历史 F 的 12 个查询时点。</strong> 在 9 个相关问题中，找全要求所有必要来源入选，严格通过还要求不含指定干扰。另 3 个无关问题须不取用历史。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表 S2，窄屏可横向滚动"><table>
+<thead>
+<tr>
+<th scope="col">方法</th>
+<th scope="col" class="align-right">必要来源 / 26</th>
+<th scope="col" class="align-right">找全 / 9</th>
+<th scope="col" class="align-right">严格 / 9</th>
+<th scope="col" class="align-right">静默 / 3</th>
+<th scope="col" class="align-right">查询（毫秒）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Exact</td>
+<td class="align-right">14</td>
+<td class="align-right">1</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">4.04</td>
+</tr>
+<tr>
+<td>Context</td>
+<td class="align-right">14</td>
+<td class="align-right">2</td>
+<td class="align-right">0</td>
+<td class="align-right">1</td>
+<td class="align-right">2.72</td>
+</tr>
+<tr>
+<td>Continuity</td>
+<td class="align-right">14</td>
+<td class="align-right">2</td>
+<td class="align-right">0</td>
+<td class="align-right">1</td>
+<td class="align-right">2.83</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>遗漏发生在哪里。</strong> 补读仅改变了一份证据包，新增原话未覆盖缺项。事后重放与原选源逐题一致。按首轮规则依次归类，漏掉的 12 个必要来源中，3 个所在的问题被判为无需记忆，7 个低于入选分数线，仅 2 个达到分数线但落在十条上限之外。另两题虽已找全，却同时带入了其他任务中已经失效的安排。</p>
+<p><strong>速度与适用范围。</strong> Continuity 的本地查询中位数比 Exact 低 29.9%，但累计写入及撤回耗时为 274.36 毫秒，Exact 为 17.54 毫秒。新追问复用已见历史，F 的十二问也来自同一历史。不能据此估计跨用户的平均效应，或判断常驻应用的整体速度。后续需分别验证首轮选源和旧约束失效判断。</p>
+
+  </article>
+</main>
+<footer class="shell footer"><span>Rem · 公开研究稿</span><a href="#top">回到页首 ↑</a></footer>
+</body>
+</html>
