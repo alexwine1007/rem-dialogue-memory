@@ -1,6 +1,7 @@
 cff-version: 1.2.0
-message: "Cite this record for the software. See the project page for the separate Chinese preprint and its AI collaboration disclosure."
+message: "Please cite this DOI for the v0.1.0 software. Alex Wu developed Rem with Lumi (露米), an AI collaborator."
 type: software
+doi: "10.5281/zenodo.25344743"
 title: "Rem R1-P RC1 and Fast — retrieval and source validation for conversational memory"
 authors:
   - family-names: Wu

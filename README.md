@@ -32,7 +32,14 @@ On a separate set of 42 questions, Fast returned byte-identical evidence to RC1.
 
 *Source coverage and runtime overhead in traceable conversational memory* is an English translation of the Chinese title. The public manuscript credits Alex Wu and Lumi, an AI collaborator. This preprint has not been peer reviewed.
 
-**软件 / Software.** Alex Wu (2026). [Rem R1-P RC1 and Fast, v0.1.0](https://github.com/alexwine1007/rem-dialogue-memory/tree/v0.1.0/code). Use [CITATION.cff](CITATION.cff) for the retrieval code. For the standalone diagnostic, cite its file and the commit used.
+**软件 / Software.** Alex Wu、露米（Lumi，AI 共创伙伴） · Alex Wu with Lumi, an AI collaborator.
+
+- [Cite v0.1.0 · 引用此版本](https://doi.org/10.5281/zenodo.25344743) · `10.5281/zenodo.25344743`
+- [All software versions · 引用整个软件项目](https://doi.org/10.5281/zenodo.25344742) · `10.5281/zenodo.25344742`
+
+Wu, A. (2026). *Rem R1-P RC1 and Fast — retrieval and source validation for conversational memory* (0.1.0) [Software]. Zenodo. https://doi.org/10.5281/zenodo.25344743
+
+These DOIs identify the retrieval software. The [tagged source](https://github.com/alexwine1007/rem-dialogue-memory/tree/v0.1.0/code) and [CITATION.cff](CITATION.cff) refer to the same release. The paper and standalone diagnostic are separate works. For the diagnostic, cite its file and the commit used.
 
 [Code license](code/LICENSE) · [Diagnostic license](diagnostics/LICENSE) · [Tokenizer notice](code/rem_r1p/data/LICENSE-BAAI.txt). These licenses do not extend to the paper or external datasets. The repository excludes private dialogue and deployment settings.
 
