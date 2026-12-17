@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "Cite this record for the software. See the project page for the separate Chinese preprint and its AI collaboration disclosure."
+type: software
+title: "Rem R1-P RC1 and Fast — retrieval and source validation for conversational memory"
+authors:
+  - family-names: Wu
+    given-names: Alex
+version: "0.1.0"
+date-released: "2026-12-16"
+repository-code: "https://github.com/alexwine1007/rem-dialogue-memory"
+url: "https://github.com/alexwine1007/rem-dialogue-memory/tree/v0.1.0/code"
+commit: "795c0d3d8991ae7246032fa28baabdf58eeb6851"
+keywords:
+  - conversational memory
+  - retrieval
+  - LongMemEval
+  - source validation

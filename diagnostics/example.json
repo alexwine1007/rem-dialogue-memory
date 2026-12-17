@@ -1,0 +1,6 @@
+[
+  {"id":"right-chat","sessions":{"a":"chat1","b":"chat1","c":"chat2"},"retrieved":["a"],"required":["b"],"distractors":["c"]},
+  {"id":"mixed-projects","sessions":{"a":"chat1","b":"chat1","c":"chat2"},"retrieved":["b","c"],"required":["b"],"distractors":["c"]},
+  {"id":"exact","sessions":{"a":"chat1","b":"chat1","c":"chat2"},"retrieved":["b"],"required":["b"],"distractors":["c"]},
+  {"id":"general","sessions":{"a":"chat1","b":"chat1","c":"chat2"},"retrieved":[],"required":[],"distractors":[]}
+]

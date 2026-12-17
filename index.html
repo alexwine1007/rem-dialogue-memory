@@ -7,6 +7,58 @@
 <meta name="color-scheme" content="light">
 <title>可追溯对话记忆的来源覆盖与运行开销 · Rem</title>
 <link rel="stylesheet" href="paper.css">
+<link rel="canonical" href="https://alexwine1007.github.io/rem-dialogue-memory/">
+<meta name="citation_title" content="可追溯对话记忆的来源覆盖与运行开销">
+<meta name="citation_author" content="Wu, Alex">
+<meta name="citation_publication_date" content="2026/12/16">
+<meta name="citation_language" content="zh">
+<meta name="citation_pdf_url" content="https://alexwine1007.github.io/rem-dialogue-memory/rem-paper.pdf">
+<meta name="citation_keywords" content="conversational memory; agent memory; evidence retrieval; LongMemEval; retrieval latency; 智能体记忆; 来源追溯">
+<link rel="alternate" type="application/pdf" href="https://alexwine1007.github.io/rem-dialogue-memory/rem-paper.pdf">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ScholarlyArticle",
+  "@id": "https://alexwine1007.github.io/rem-dialogue-memory/#manuscript",
+  "name": "可追溯对话记忆的来源覆盖与运行开销",
+  "alternateName": "Source coverage and runtime overhead in traceable conversational memory",
+  "inLanguage": "zh-CN",
+  "datePublished": "2026-12-16",
+  "url": "https://alexwine1007.github.io/rem-dialogue-memory/",
+  "mainEntityOfPage": "https://alexwine1007.github.io/rem-dialogue-memory/",
+  "author": {
+    "@type": "Person",
+    "name": "Alex Wu",
+    "givenName": "Alex",
+    "familyName": "Wu"
+  },
+  "creditText": "Alex Wu、露米（Lumi，AI 共创伙伴）。Lumi is an AI collaborator.",
+  "creativeWorkStatus": "Preprint, not peer reviewed",
+  "isAccessibleForFree": true,
+  "abstract": {
+    "@value": "We evaluated whether conversational memory can recover relevant utterances while excluding evidence from unrelated tasks, and measured the cost of retrieval and source validation. Across 12 LongMemEval histories, R1-P RC1 retrieved at least one reference session in 11 cases and at least one annotated utterance in eight. On 42 additional questions, RC1 and Fast produced byte-identical evidence. Median retrieval and validation time fell from 114.7 to 45.3 ms. Across three exploratory rounds, Exact preserved all 220 evidence texts produced by Fast. In an initial test on three newly authored Chinese dialogues, Context passed 12 of 28 probes under a strict criterion, compared with three for Exact. Seven of the nine net gains came from withholding irrelevant history. Median retrieval and validation time fell from 4.36 to 2.76 ms, while total write and withdrawal time rose from 36.16 to 661.82 ms. The formal four-way comparison completed one of 12 planned blocks and collected 10 of 96 planned answers. No independent human ratings were available. These results do not establish answer-quality or end-to-end latency rankings.",
+    "@language": "en"
+  },
+  "keywords": [
+    "Conversational memory",
+    "Information retrieval",
+    "LongMemEval",
+    "Evidence coverage",
+    "智能体记忆",
+    "长对话"
+  ],
+  "associatedMedia": {
+    "@type": "MediaObject",
+    "contentUrl": "https://alexwine1007.github.io/rem-dialogue-memory/rem-paper.pdf",
+    "encodingFormat": "application/pdf"
+  },
+  "subjectOf": {
+    "@type": "WebPage",
+    "url": "https://github.com/alexwine1007/rem-dialogue-memory",
+    "name": "Rem · research and replication guide"
+  }
+}
+</script>
 </head>
 <body id="top">
 <a class="skip" href="#paper">跳到论文全文</a>
