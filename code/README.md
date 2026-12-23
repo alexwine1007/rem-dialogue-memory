@@ -24,6 +24,16 @@ python -B -m unittest discover -s tests -v
 
 ## 复核表 5
 
+论文表 5 的代码固定为 [v0.1.0](https://github.com/alexwine1007/rem-dialogue-memory/tree/v0.1.0/code)，不要使用持续更新的 `main` 来复现原论文数据。请在新的目录中检出该标签，再按上面的步骤安装依赖（已有克隆也可检出该标签）。
+
+```sh
+git clone --branch v0.1.0 --single-branch https://github.com/alexwine1007/rem-dialogue-memory.git rem-table5-v0.1.0
+cd rem-table5-v0.1.0/code
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install .
+```
+
 下载官方固定版 LongMemEval S 数据（约 277 MB，数据不随仓库分发）：
 
 ```sh
